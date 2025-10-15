@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta GTIN - Python Flask</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            display: none;
+        }
+
+        .result.success {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+
+        .result.error {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+
+        .result h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .result-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #3498db;
+        }
+
+        .result-item strong {
+            color: #2c3e50;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e8f4fd;
+            border: 1px solid #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .info-box h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            list-style-type: none;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .info-box li:before {
+            content: "•";
+            color: #3498db;
+            position: absolute;
+            left: 0;
+        }
+
+        .api-info {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .api-info h4 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+
+        .product-image {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .data-section {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .data-section h5 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Consulta NCM por GTIN</h1>
+            <p>Por JannioFSantos</p>
+        </div>
+        
+        <div class="content">
+            <div class="api-info">
+                <h4>✅ Consulta BCN por GTIN</h4>
+                <p>Esta aplicação consulta usando Python Flask.</p>
+                <p>Consulta rápida e simples sem necessidade de certificado digital.</p>
+            </div>
+
+            <div class="info-box">
+                <h4>Informações sobre o GTIN</h4>
+                <ul>
+                    <li>GTIN deve ter 8, 12, 13 ou 14 dígitos</li>
+                    <li>Exemplo de GTIN: <strong>7896098900109</strong></li>
+                    <li>Backend: Python Flask</li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label for="gtin">Código GTIN:</label>
+                <input type="text" id="gtin" placeholder="Digite o código GTIN (8, 12, 13 ou 14 dígitos)" maxlength="14">
+            </div>
+
+            <button class="btn" onclick="consultarGTIN()">Consultar GTIN</button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Consultando API EAN Pictures...</p>
+            </div>
+
+            <div class="result" id="result">
+                <!-- Resultado será inserido aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        async function consultarGTIN() {
+            const gtin = document.getElementById('gtin').value.trim();
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+
+            // Validação básica
+            if (!gtin) {
+                showResult('error', 'Por favor, digite um código GTIN.');
+                return;
+            }
+
+            if (!/^\d{8,14}$/.test(gtin)) {
+                showResult('error', 'GTIN deve conter apenas números e ter entre 8 e 14 dígitos.');
+                return;
+            }
+
+            // Mostrar loading
+            loading.style.display = 'block';
+            result.style.display = 'none';
+
+            try {
+                // Chamada para API Flask
+                const url = `${API_BASE}/consultar/${gtin}`;
+                console.log('Consultando URL:', url);
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                }
+
+                const resultado = await response.json();
+                console.log('Dados recebidos:', resultado);
+
+                // Processar resposta da API
+                if (resultado.success) {
+                    showResult('success', 'Consulta realizada com sucesso', resultado);
+                } else {
+                    showResult('error', resultado.error || 'Erro na consulta');
+                }
+
+            } catch (error) {
+                console.error('Erro na consulta:', error);
+                showResult('error', 'Erro ao consultar API: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function showResult(status, mensagem, dados = null) {
+            const result = document.getElementById('result');
+            result.className = 'result ' + status;
+            result.style.display = 'block';
+
+            let html = `<h3>${status === 'success' ? '✅ Consulta Realizada' : '❌ Erro na Consulta'}</h3>`;
+            html += `<div class="result-item"><strong>Mensagem:</strong> ${mensagem}</div>`;
+
+            if (dados && dados.success) {
+                html += `
+                    <div class="data-section">
+                        <h5>📋 Dados do Produto</h5>
+                        <div class="result-item">
+                            <strong>GTIN:</strong> ${dados.gtin}<br>
+                            <strong>Tipo:</strong> GTIN-${dados.gtin.length}<br>
+                            <strong>Descrição:</strong> ${dados.descricao_simples}<br>
+                            <strong>NCM:</strong> ${dados.ncm}<br>
+                            <strong>CEST:</strong> ${dados.cest}<br>
+                            <strong>Marca:</strong> ${dados.marca}<br>
+                            <strong>Embalagem:</strong> ${dados.embalagem}
+                        </div>
+                    </div>
+                `;
+
+                // Exibir foto se disponível
+                if (dados.url_foto && dados.url_foto !== 'null' && dados.url_foto !== 'None') {
+                    html += `
+                        <div class="data-section">
+                            <h5>🖼️ Foto do Produto</h5>
+                            <img src="${dados.url_foto}" alt="Foto do produto" class="product-image" onerror="this.style.display='none'">
+                            <br><small><a href="${dados.url_foto}" target="_blank">Abrir imagem em nova aba</a></small>
+                        </div>
+                    `;
+                }
+
+                // Exibir dados completos se disponíveis
+                if (dados.dados) {
+                    const dadosProduto = dados.dados;
+                    html += `
+                        <div class="data-section">
+                            <h5>📊 Dados Completos da API</h5>
+                            <div class="result-item">
+                                ${Object.entries(dadosProduto).map(([key, value]) => `
+                                    <strong>${key}:</strong> ${value}<br>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            result.innerHTML = html;
+        }
+
+        // Permitir consulta com Enter
+        document.getElementById('gtin').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                consultarGTIN();
+            }
+        });
+
+        // Exemplo de GTIN para teste
+        document.getElementById('gtin').value = '7896098900109';
+    </script>
+</body>
+</html>
