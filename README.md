@@ -1,4 +1,6 @@
 # Consulta GTIN - Python Flask
+<img width="456" height="912" alt="image" src="https://github.com/user-attachments/assets/d4a908ee-3710-4a0d-a2c9-8146352c718a" />
+
 
 Aplicação web para consulta de dados de produtos através do código GTIN (Global Trade Item Number).
 
